@@ -22,8 +22,8 @@ func (c *CollectorService) Collect() {
 	runtime.ReadMemStats(c.memStats)
 }
 
-func (c *CollectorService) GetMemStats() *runtime.MemStats {
+func (c *CollectorService) GetMemStats() runtime.MemStats {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	return c.memStats
+	return *c.memStats
 }

@@ -19,7 +19,7 @@ type MemStats struct {
 	LastGC     prometheus.Gauge
 }
 
-func NewMemStats() *MemStats {
+func NewMemStats(reg *prometheus.Registry) *MemStats {
 	m := &MemStats{}
 	m.Alloc = prometheus.NewGauge(prometheus.GaugeOpts{
 		Name: "go_memory_alloc_bytes",
@@ -61,12 +61,11 @@ func NewMemStats() *MemStats {
 		Name: "go_memory_last_gc_time_seconds",
 		Help: "Last time of garbage collection runs",
 	})
-	prometheus.MustRegister(m.Alloc, m.TotalAlloc, m.Mallocs, m.Frees, m.HeapAlloc, m.HeapSys, m.HeapIdle, m.HeapInuse, m.NumGC, m.LastGC)
-
+	reg.MustRegister(m.Alloc, m.TotalAlloc, m.Mallocs, m.Frees, m.HeapAlloc, m.HeapSys, m.HeapIdle, m.HeapInuse, m.NumGC, m.LastGC)
 	return m
 }
 
-func (m *MemStats) UpdateMemStats(currentStats *runtime.MemStats) {
+func (m *MemStats) UpdateMemStats(currentStats runtime.MemStats) {
 	m.Alloc.Set(float64(currentStats.Alloc))
 	m.TotalAlloc.Set(float64(currentStats.TotalAlloc))
 	m.Mallocs.Set(float64(currentStats.Mallocs))
